@@ -1,0 +1,67 @@
+.articles-list {
+	max-height: 520px; /* adjust as needed */
+	overflow: auto;
+	display: block;
+}
+
+/* Keep table header sticky for better navigation */
+.articles-list thead th {
+	position: sticky;
+	top: 0;
+	background: #fff;
+	z-index: 2;
+}
+
+.articles-list table {
+	margin-bottom: 0;
+}
+
+/* Fullscreen loading overlay used as a modal blocker */
+.loading-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100vw;
+	height: 100vh;
+	background: rgba(0,0,0,0.45);
+	z-index: 1050; /* above other content */
+}
+
+.loading-overlay .card {
+	min-width: 220px;
+	border-radius: 8px;
+}
+
+/* Analysis results scrollable container */
+.analysis-list {
+	max-height: 420px;
+	overflow: auto;
+	display: block;
+}
+
+/* Modal overlay for create-category */
+.modal-overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(0,0,0,0.45);
+	z-index: 1060;
+}
+
+.modal-overlay .card {
+	border-radius: 8px;
+}
+
+/* Error modal overlay */
+.error-modal-overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(0,0,0,0.45);
+	z-index: 1070;
+}
+.error-modal-overlay .card {
+	min-width: 300px;
+	border-radius: 8px;
+}
+.error-modal-overlay .card.border-danger {
+	border-left: 6px solid #dc3545;
+}

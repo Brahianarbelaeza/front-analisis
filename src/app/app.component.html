@@ -1,0 +1,195 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">Analisis Bibliométrico</a>
+    <div class="d-flex">
+      <button class="btn btn-outline-light me-2" (click)="downloadUnified()">Descargar unificado</button>
+      <button class="btn btn-outline-light" (click)="downloadDuplicates()">Descargar duplicados</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container my-4">
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+  <div *ngIf="loading" class="alert alert-info">Cargando...</div>
+
+  <div class="row">
+    <div class="col-md-7">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>Artículos</strong>
+          <div>
+            <button class="btn btn-sm btn-success me-2" (click)="analyzeSimilarity()">Analizar similitud</button>
+            <button class="btn btn-sm btn-secondary" (click)="fetchArticles()">Refrescar</button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th style="width:40px"></th>
+                <th>Título</th>
+                <th>Autores</th>
+                <th style="width:120px">Año</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let a of articles">
+                <td>
+                  <input type="checkbox" [checked]="isSelected(a.id)" (change)="toggleSelection(a.id)" />
+                </td>
+                <td>
+                  <div><strong>{{ a.title }}</strong></div>
+                  <small class="text-muted">{{ (a.keywords || []).slice(0,5).join(', ') }}</small>
+                  <div class="mt-1"><small>{{ a.abstract ? (a.abstract | slice:0:180) + '...' : '' }}</small></div>
+                </td>
+                <td>{{ a.authors?.join(', ') }}</td>
+                <td>{{ a.year }}</td>
+              </tr>
+              <tr *ngIf="articles.length === 0">
+                <td colspan="4" class="text-center p-3">No hay artículos. Refresca para intentar de nuevo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-5">
+      <div class="card mb-3">
+        <div class="card-header"><strong>Análisis de similitud</strong></div>
+        <div class="card-body">
+          <p class="small text-muted">Selecciona 2 o más artículos y pulsa "Analizar similitud". Los algoritmos (backend) devolverán los resultados por algoritmo.</p>
+
+          <div *ngIf="similarityResults?.length">
+            <div *ngFor="let r of similarityResults" class="mb-2">
+              <div><strong>{{ r.algorithm }}</strong></div>
+              <div>Score: {{ r.score }}</div>
+              <div *ngIf="r.details"><small class="text-muted">{{ r.details }}</small></div>
+              <hr />
+            </div>
+          </div>
+          <div *ngIf="!similarityResults?.length" class="text-muted">No hay resultados aún.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>Frecuencia por categoría</strong>
+        </div>
+        <div class="card-body">
+          <label class="form-label">Categoría</label>
+          <input class="form-control mb-2" [(ngModel)]="categoryForKeywords" />
+          <button class="btn btn-primary btn-sm mb-3" (click)="analyzeKeywords()">Calcular frecuencias</button>
+
+          <div *ngIf="keywordFrequencies?.length">
+            <ol class="small">
+              <li *ngFor="let k of keywordFrequencies">{{ k.word }} — {{ k.frequency }}</li>
+            </ol>
+          </div>
+          <div *ngIf="!keywordFrequencies?.length" class="text-muted">No hay frecuencias calculadas.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<router-outlet></router-outlet>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">Analisis Bibliométrico</a>
+    <div class="d-flex">
+      <button class="btn btn-outline-light me-2" (click)="downloadUnified()">Descargar unificado</button>
+      <button class="btn btn-outline-light" (click)="downloadDuplicates()">Descargar duplicados</button>
+    </div>
+  </div>
+</nav>
+
+<main class="container my-4">
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+  <div *ngIf="loading" class="alert alert-info">Cargando...</div>
+
+  <div class="row">
+    <div class="col-md-7">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>Artículos</strong>
+          <div>
+            <button class="btn btn-sm btn-success me-2" (click)="analyzeSimilarity()">Analizar similitud</button>
+            <button class="btn btn-sm btn-secondary" (click)="fetchArticles()">Refrescar</button>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th style="width:40px"></th>
+                <th>Título</th>
+                <th>Autores</th>
+                <th style="width:120px">Año</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let a of articles">
+                <td>
+                  <input type="checkbox" [checked]="isSelected(a.id)" (change)="toggleSelection(a.id)" />
+                </td>
+                <td>
+                  <div><strong>{{ a.title }}</strong></div>
+                  <small class="text-muted">{{ a.keywords?.slice(0,5).join(', ') }}</small>
+                  <div class="mt-1"><small>{{ a.abstract ? (a.abstract | slice:0:180) + '...' : '' }}</small></div>
+                </td>
+                <td>{{ a.authors?.join(', ') }}</td>
+                <td>{{ a.year }}</td>
+              </tr>
+              <tr *ngIf="articles.length === 0">
+                <td colspan="4" class="text-center p-3">No hay artículos. Refresca para intentar de nuevo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-5">
+      <div class="card mb-3">
+        <div class="card-header"><strong>Análisis de similitud</strong></div>
+        <div class="card-body">
+          <p class="small text-muted">Selecciona 2 o más artículos y pulsa "Analizar similitud". Los algoritmos (backend) devolverán los resultados por algoritmo.</p>
+
+          <div *ngIf="similarityResults?.length">
+          href="https://www.youtube.com/channel/UCbn1OgGei-DV7aSRo_HaAiw"
+          aria-label="Youtube"
+          target="_blank"
+          rel="noopener"
+        >
+          <svg
+            width="29"
+            height="20"
+            viewBox="0 0 29 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            alt="Youtube"
+          >
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M27.4896 1.52422C27.9301 1.96749 28.2463 2.51866 28.4068 3.12258C29.0004 5.35161 29.0004 10 29.0004 10C29.0004 10 29.0004 14.6484 28.4068 16.8774C28.2463 17.4813 27.9301 18.0325 27.4896 18.4758C27.0492 18.9191 26.5 19.2389 25.8972 19.4032C23.6778 20 14.8068 20 14.8068 20C14.8068 20 5.93586 20 3.71651 19.4032C3.11363 19.2389 2.56449 18.9191 2.12405 18.4758C1.68361 18.0325 1.36732 17.4813 1.20683 16.8774C0.613281 14.6484 0.613281 10 0.613281 10C0.613281 10 0.613281 5.35161 1.20683 3.12258C1.36732 2.51866 1.68361 1.96749 2.12405 1.52422C2.56449 1.08095 3.11363 0.76113 3.71651 0.596774C5.93586 0 14.8068 0 14.8068 0C14.8068 0 23.6778 0 25.8972 0.596774C26.5 0.76113 27.0492 1.08095 27.4896 1.52422ZM19.3229 10L11.9036 5.77905V14.221L19.3229 10Z"
+            />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
+<!-- * * * * * * * * * * * The content above * * * * * * * * * * * * -->
+<!-- * * * * * * * * * * is only a placeholder * * * * * * * * * * * -->
+<!-- * * * * * * * * * * and can be replaced.  * * * * * * * * * * * -->
+<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
+<!-- * * * * * * * * * * End of Placeholder  * * * * * * * * * * * * -->
+<!-- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * -->
+
+
+<router-outlet />
